@@ -1,0 +1,84 @@
+{
+  "ctx": {
+    "aberto": "1",
+    "modo": "abrir",
+    "cofre_nome": "meu.cofre",
+    "arvore": [
+      {
+        "id": "0",
+        "label": "/",
+        "items": [
+          {
+            "id": "1",
+            "label": "documentos",
+            "items": [
+              {
+                "id": "2",
+                "label": "notas"
+              },
+              {
+                "id": "3",
+                "label": "impostos"
+              }
+            ]
+          },
+          {
+            "id": "5",
+            "label": "chaves-ssh"
+          }
+        ]
+      }
+    ],
+    "abertos": "0,0/1",
+    "pasta_sel": "0/1/2",
+    "trilha": [
+      {
+        "id": "0",
+        "nome": "/"
+      },
+      {
+        "id": "1",
+        "nome": "documentos"
+      },
+      {
+        "id": "2",
+        "nome": "notas"
+      }
+    ],
+    "linhas": [
+      {
+        "id": "6",
+        "nome": "arquivo-2025",
+        "icone": "views/icons/pasta.svg",
+        "tamanho": "—",
+        "data": "2026-01-14"
+      },
+      {
+        "id": "7",
+        "nome": "chaves-reserva.txt",
+        "icone": "views/icons/arquivo.svg",
+        "tamanho": "4,2 KiB",
+        "data": "2026-12-21"
+      },
+      {
+        "id": "8",
+        "nome": "contrato-imovel.pdf",
+        "icone": "views/icons/arquivo.svg",
+        "tamanho": "1,8 MiB",
+        "data": "2026-11-08"
+      }
+    ],
+    "linha_sel": "7",
+    "total": "3 itens",
+    "editor": "1",
+    "editor_nome": "chaves-reserva.txt",
+    "editor_info": "4,2 KiB · 2026-12-21",
+    "texto": "# Exemplo\nLinha de texto em memória.\n",
+    "alterado": "1",
+    "excluir_rotulo": "Excluir",
+    "paineis": "230 fill 420",
+    "zoom": "1",
+    "zoom_rotulo": "100%",
+    "contador": "0"
+  }
+}

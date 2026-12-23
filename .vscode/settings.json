@@ -1,0 +1,7 @@
+{
+    "luau-lsp.platform.type": "standard",
+    "luau-lsp.types.definitionFiles": {
+        "glacier": "views/scripts/glacier.d.luau",
+        "ctx": "views/scripts/ctx.d.luau"
+    }
+}

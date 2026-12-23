@@ -1,0 +1,320 @@
+screen(title = "Cofre", size = [1240, 760], min_size = [1180, 620]) {
+  resources {
+    link(rel = theme, href = "views/styles/theme.json")
+    link(rel = stylesheet, href = "views/styles/app.gss")
+    script(src = "scripts/cofre.luau")
+  }
+
+  column(class = tela) {
+    shortcut(key = "ctrl+s", on_press = salvar())
+    shortcut(key = "escape", on_press = sair_da_tela_cheia())
+
+    row(class = topo) {
+      svg(source = "views/icons/cadeado.svg", class = marca)
+      text("Cofre", class = app_nome)
+      if @aberto {
+        container(class = chip) {
+          text("{cofre_nome}", class = mono)
+        }
+        container(width = fill)
+        if !@trocando && !@cheia {
+          textinput(
+            class = "campo busca",
+            ::value = @busca,
+            on_change = mudar_busca(),
+            placeholder = "Buscar no cofre",
+          )
+          container(width = fill)
+          button("Liberar espaço", class = btn, on_click = compactar())
+          button("Trocar senha", class = btn, on_click = painel_senha())
+        }
+        button("Trancar", class = btn, on_click = trancar())
+      } else {
+        container(width = fill)
+        text("XChaCha20-Poly1305 · Argon2id", class = "mono fraco")
+      }
+    }
+
+    if @sem_protecao {
+      container(class = faixa) {
+        text(
+          "O sistema pode mandar a memória para o disco (swap ativo): o texto aberto pode ser gravado em claro.",
+          class = aviso_texto,
+        )
+      }
+    }
+
+    if !@aberto {
+      container(class = centro) {
+        column(class = coluna_cartao) {
+          container(class = cartao) {
+            column(class = pilha) {
+              text("Cofre trancado", class = titulo)
+              text(
+                "Abra um arquivo .cofre existente ou crie um novo cofre cifrado.",
+                class = rotulo,
+              )
+              container(class = abas) {
+                row(class = linha_abas) {
+                  if @modo == "abrir" {
+                    button("Abrir cofre", class = aba_ativa, on_click = modo_abrir())
+                    button("Criar cofre", class = aba, on_click = modo_criar())
+                  } else {
+                    button("Abrir cofre", class = aba, on_click = modo_abrir())
+                    button("Criar cofre", class = aba_ativa, on_click = modo_criar())
+                  }
+                }
+              }
+              text("Senha ou frase-senha", class = legenda)
+              textinput(
+                class = "campo cheio",
+                ::value = @senha,
+                on_change = mudar_senha(),
+                secure = true,
+                placeholder = "Digite sua senha ou frase-senha",
+              )
+              if @modo == "abrir" {
+                text(
+                  "Se o cofre exigir arquivo-chave, o sistema pedirá após você escolher o cofre.",
+                  class = rotulo,
+                )
+                button("Abrir um cofre…", class = "btn_primario cheio", on_click = abrir())
+              } else {
+                text("Repita a senha (16+ caracteres)", class = legenda)
+                textinput(
+                  class = "campo cheio",
+                  ::value = @confirmacao,
+                  on_change = mudar_confirmacao(),
+                  secure = true,
+                  placeholder = "Digite a senha novamente",
+                )
+                checkbox(label = "Exigir também um arquivo-chave", ::checked = @usar_chave)
+                button("Criar cofre…", class = "btn_primario cheio", on_click = criar())
+              }
+            }
+          }
+          container(class = cartao_aviso) {
+            row(class = linha_aviso) {
+              svg(source = "views/icons/alerta.svg", class = icone_aviso)
+              text(
+                "Não há recuperação: sem a senha (e o arquivo-chave), os dados se perdem.",
+                class = aviso_texto,
+              )
+            }
+          }
+        }
+      }
+    }
+
+    if @aberto && @trocando {
+      container(class = centro) {
+        container(class = "cartao largo") {
+          column(class = pilha) {
+            text("Trocar senha do cofre", class = titulo)
+            text(
+              "Gera uma nova chave mestra e cifra todo o conteúdo do cofre novamente.",
+              class = rotulo,
+            )
+            row(class = linha_legenda) {
+              text("Senha nova (16+)", class = legenda)
+              container(width = fill)
+              text("{contador} / 16+", class = "mono fraco")
+            }
+            textinput(
+              class = "campo cheio",
+              ::value = @senha,
+              on_change = mudar_senha(),
+              secure = true,
+              placeholder = "Mínimo de 16 caracteres",
+            )
+            text("Repita a senha nova", class = legenda)
+            textinput(
+              class = "campo cheio",
+              ::value = @confirmacao,
+              on_change = mudar_confirmacao(),
+              secure = true,
+              placeholder = "Digite a senha nova novamente",
+            )
+            container(class = caixa) {
+              column(class = pilha) {
+                checkbox(label = "Novo arquivo-chave", ::checked = @usar_chave)
+                text(
+                  "Desmarcada, o cofre passa a abrir só com a senha, mesmo que antes exigisse arquivo-chave.",
+                  class = rotulo,
+                )
+              }
+            }
+            row(class = linha_fim) {
+              container(width = fill)
+              button("Cancelar", class = btn, on_click = painel_senha())
+              button("Confirmar troca", class = btn_primario, on_click = trocar_senha())
+            }
+          }
+        }
+      }
+    }
+
+    if @aberto && !@trocando {
+      if !@cheia {
+        row(class = ferramentas) {
+          button("Adicionar arquivos", class = btn_primario, on_click = add_arquivos())
+          button("Adicionar pasta", class = btn, on_click = add_pastas())
+          button("Extrair", class = btn, on_click = extrair())
+          container(width = fill)
+          textinput(
+            class = "campo nome",
+            ::value = @nome,
+            on_change = mudar_nome(),
+            placeholder = "Nome do novo item",
+          )
+          button("Novo arquivo", class = btn, on_click = novo_arquivo())
+          button("Nova pasta", class = btn, on_click = nova_pasta())
+          button("Renomear", class = btn, on_click = renomear())
+          button("Recortar", class = btn, on_click = recortar())
+          if @recorte {
+            button("Colar aqui", class = btn_primario, on_click = colar())
+          }
+          button("{excluir_rotulo}", class = btn_perigo, on_click = excluir())
+        }
+
+      }
+
+      splitter(::sizes = @paineis, min = 180, max = "340 - 600", class = corpo) {
+        if !@cheia {
+          column(class = lateral) {
+            text("Pastas", class = legenda)
+            treeview(
+              ::items = @arvore,
+              ::open = @abertos,
+              ::value = @pasta_sel,
+              on_select = escolher_pasta(),
+              height = fill,
+            )
+          }
+        }
+
+        if !@cheia {
+          column(class = conteudo) {
+            row(class = caminho) {
+              button("↑", class = btn, on_click = subir())
+              each @trilha as t {
+                button("{t.nome}", class = migalha, on_click = ir_trilha(@t.id))
+              }
+              container(width = fill)
+              text("{total}", class = rotulo)
+            }
+            tableview(
+              ::items = @linhas,
+              var = i,
+              ::sort = @ordem,
+              ::value = @linha_sel,
+              row_key = id,
+              on_select = selecionar(),
+              header_class = cab,
+              row_class = lin,
+              row_height = 36,
+              height = fill,
+            ) {
+              tablecolumn(key = nome, label = Nome, width = fill) {
+                row(class = celula) {
+                  svg(source = "{i.icone}", class = icone)
+                  text("{i.nome}", class = item_nome)
+                }
+              }
+              tablecolumn(
+                key = tamanho,
+                sort_key = bytes,
+                label = Tamanho,
+                width = 90,
+                align = right,
+              )
+              tablecolumn(
+                key = data,
+                sort_key = modificado,
+                label = Modificado,
+                width = 110,
+                align = right,
+              )
+              text("Pasta vazia.", class = rotulo)
+            }
+          }
+
+        }
+
+        column(class = painel) {
+          if @editor || @imagem {
+            row(class = linha_legenda) {
+              container(width = fill)
+              if @imagem {
+                button("−", class = btn, on_click = diminuir_zoom(), aria_label = "Diminuir zoom")
+                button(
+                  "{zoom_rotulo}",
+                  class = btn,
+                  on_click = ajustar_zoom(),
+                  aria_label = "Ajustar ao painel",
+                )
+                button("+", class = btn, on_click = aumentar_zoom(), aria_label = "Aumentar zoom")
+              }
+              if @cheia {
+                button("Sair da tela cheia", class = btn, on_click = tela_cheia())
+              } else {
+                button("Tela cheia", class = btn, on_click = tela_cheia())
+              }
+            }
+          }
+          if @editor {
+            row(class = linha_legenda) {
+              text("{editor_nome}", class = arquivo_nome)
+              container(width = fill)
+              if @alterado {
+                button("Descartar", class = btn, on_click = descartar())
+                button("Salvar", class = btn_primario, on_click = salvar())
+              }
+            }
+            text("{editor_info}", class = "mono fraco")
+            textarea(class = editor, ::value = @texto, on_change = editou(), height = fill)
+            if @varias {
+              row(class = linha_legenda) {
+                button("‹ Anterior", class = btn, on_click = pagina_anterior())
+                container(width = fill)
+                text("Página {pagina}", class = rotulo)
+                container(width = fill)
+                button("Próxima ›", class = btn, on_click = pagina_seguinte())
+              }
+            }
+          } else {
+            if @imagem {
+              text("{editor_nome}", class = arquivo_nome)
+              text("{editor_info}", class = "mono fraco")
+              image(
+                source = "{imagem}",
+                zoom = "{zoom}",
+                on_zoom = mudar_zoom(),
+                width = fill,
+                height = fill,
+              )
+            } else {
+              if @editor_aviso {
+                text("{editor_nome}", class = arquivo_nome)
+                text("{editor_info}", class = "mono fraco")
+                text("{editor_aviso}", class = rotulo)
+              } else {
+                text("Selecione um texto para editar ou uma imagem para ver.", class = rotulo)
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if @recorte {
+      text("Recortado: {recorte}", class = status)
+    }
+    if @status {
+      text("{status}", class = status)
+    }
+    if @erro {
+      text("{erro}", class = erro)
+    }
+  }
+}

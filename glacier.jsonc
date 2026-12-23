@@ -1,0 +1,58 @@
+// glacier.jsonc — os padrões da CLI `glacier` para ESTE projeto.
+//
+// Lido por `glacier serve` e `glacier test`, a partir da raiz do projeto (a
+// pasta do Cargo.toml). É JSON com comentários (JSONC) e aceita vírgula no fim.
+// O arquivo é opcional: apagá-lo devolve a CLI aos padrões de fábrica.
+//
+// Quem vence, do mais forte ao mais fraco:
+//   1. a flag da linha de comando (`--release`, `-F x`, `--port 9000`…);
+//   2. a configuração escolhida com `-c <nome>` (ou `default_configuration`);
+//   3. os campos da base, logo abaixo;
+//   4. o padrão da CLI.
+//
+// Um campo que a CLI não conhece é ERRO, não aviso: `"relase": true` pararia o
+// comando em vez de ser ignorado em silêncio.
+{
+  // Features do Cargo repassadas a `serve` e a `test` (o `-F` / `--features`).
+  // Cada seção abaixo pode ter as suas, que então substituem estas.
+  // Exemplo: ["tray"]
+  "features": [],
+
+  "serve": {
+    // `glacier serve desktop` — o mesmo que `cargo run` na raiz do projeto.
+    "desktop": {
+      // true = `cargo run --release`. A flag `--release` liga; para desligar um
+      // `true` daqui, use uma configuração (`-c`).
+      "release": false,
+
+      // Argumentos entregues ao app, depois do `--`. Os que vierem da linha de
+      // comando (`glacier serve desktop -- --x`) SUBSTITUEM estes.
+      "args": []
+    }
+  },
+
+  "test": {
+    // `glacier test`: true = o app de teste é compilado com --release.
+    "release": false,
+
+    // Pastas extras onde um `require` dentro de um teste procura módulos, além
+    // de `views/scripts` e `views`, que o projeto sempre enxerga. Caminhos
+    // relativos à raiz do projeto. `services/` traz um módulo de exemplo
+    // (`services/saudacao.luau`), usado por `tests/saudacao.test.luau`.
+    "luau_path": []
+  },
+
+  // Nomes para conjuntos de ajustes: `glacier serve desktop -c release`.
+  // Cada um tem o mesmo formato da base e se funde por cima dela; listas são
+  // TROCADAS, não somadas (`"features": []` zera as da base).
+  "configurations": {
+    "release": {
+      "serve": { "desktop": { "release": true } },
+      "test": { "release": true }
+    }
+  },
+
+  // Configuração usada quando não houver `-c`. Descomente e dê o nome de uma de
+  // `configurations`:
+  // "default_configuration": "release",
+}

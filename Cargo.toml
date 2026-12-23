@@ -1,0 +1,52 @@
+[package]
+name = "cofre"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+argon2 = "0.5"
+blake3 = "1"
+chacha20poly1305 = "0.10"
+getrandom = "0.3"
+# O motor. Ele reexporta o `iced` (`glacier_ui::iced`), então este é o único
+# crate de UI que o projeto precisa declarar.
+glacier-ui = "0.195"
+image = "0.25"
+libc = "0.2"
+postcard = { version = "1", features = ["use-std"] }
+rfd = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+# Em release, `views/` vai embutida no binário (ver `src/main.rs`).
+# O binário instalado é chamado pelo wrapper que o
+# `packaging/linux/instalar.sh` cria — ver o comentário lá sobre por quê.
+[package.metadata.deb]
+assets = [
+    ["target/release/cofre", "usr/share/cofre/", "755"],
+    # Com bibliotecas do `glacier add`, descomente (sem a pasta, o cargo-deb recusa a linha):
+    # [".glacier/libs/**/*", "usr/share/cofre/.glacier/libs/", "644"],
+    ["packaging/linux/wrapper.sh", "usr/bin/cofre", "755"],
+]
+
+# Criptografia sem otimização é dezenas de vezes mais lenta: em debug o Argon2id
+# de 1 GiB levaria minutos.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+[profile.dev.package.chacha20poly1305]
+opt-level = 3
+[profile.dev.package.chacha20]
+opt-level = 3
+[profile.dev.package.poly1305]
+opt-level = 3
+
+# TEMPORÁRIO: glacier-ui 0.195.1 ainda não publicada (commits locais na main,
+# no worktree ao lado). Remover este bloco depois do `cargo publish`.
+[patch.crates-io]
+glacier-ui = { path = "../glacier-ui-main" }
